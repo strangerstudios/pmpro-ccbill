@@ -36,6 +36,9 @@ Please post it in the GitHub issue tracker here: https://github.com/strangerstud
 Please visit our premium support site at http://www.paidmembershipspro.com for more documentation and our support forums.
 
 == Changelog ==
+= TBD =
+* BUG FIX: Fixed an issue where cancellations, refunds and subscription syncs could fail with "The merchant has not been set up to use the Datalink system" when the DataLink user was set up on the main CCBill account. Requests now work whether the DataLink user is set up on the main account or on a subaccount. #70 (@andrewlimaza)
+
 = 1.2 - 2026-10-27 =
 * SECURITY: Webhook requests are now only processed if they come from CCBill's IP addresses or can be confirmed through DataLink. If your site is behind a proxy or CDN, make sure your DataLink credentials are set. #68 (@dparker1005)
 * SECURITY: Moved the webhook debug log to the Paid Memberships Pro restricted uploads directory so it can't be accessed directly. Customer details in the log are now masked and passwords are never logged. #69 (@andrewlimaza)
