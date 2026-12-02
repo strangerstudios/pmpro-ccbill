@@ -372,6 +372,19 @@ function pmpro_ccbill_AddRenewal( array $response, $status = 'success' ) : void 
 			$order->expirationyear  = $card_exp_year;
 			$order->subtotal        = $total;
 			$order->total           = $total;
+
+			// CCBill rebills include tax, but the webhook only sends the total. If the total is the subscription's
+			// billing amount plus tax, record the tax separately. Otherwise, such as for subscriptions that were
+			// created without tax, the whole amount stays as the subtotal.
+			$subscription = $old_order->get_subscription();
+			if ( ! empty( $subscription ) ) {
+				$billing_amount = pmpro_round_price( $subscription->get_billing_amount() );
+				$tax            = pmpro_round_price( $old_order->getTaxForPrice( $billing_amount ) );
+				if ( $tax > 0 && pmpro_round_price_as_string( $billing_amount + $tax ) === pmpro_round_price_as_string( $total ) ) {
+					$order->subtotal = $billing_amount;
+					$order->tax      = $tax;
+				}
+			}
 		}
 
 		// Save the order before sending the email.

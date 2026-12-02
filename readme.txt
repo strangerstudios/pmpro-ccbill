@@ -37,6 +37,7 @@ Please visit our premium support site at http://www.paidmembershipspro.com for m
 
 == Changelog ==
 = TBD =
+* BUG FIX: Fixed an issue where renewal orders recorded the tax charged by CCBill as part of the subtotal. When the renewal amount is the subscription's billing amount plus tax, the tax is now saved separately. #75 (@andrewlimaza)
 * BUG FIX: Fixed an issue where cancellations, refunds and subscription syncs could fail with "The merchant has not been set up to use the Datalink system" when the DataLink user was set up on the main CCBill account. Requests now work whether the DataLink user is set up on the main account or on a subaccount. #70 (@andrewlimaza)
 
 = 1.2 - 2026-10-27 =
