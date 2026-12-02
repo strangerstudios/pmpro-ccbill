@@ -163,8 +163,8 @@ function pmpro_ccbill_verify_webhook_source( $event_type, $response ) {
 		return $error_prefix . ' ' . $data->get_error_message();
 	}
 
-	// DataLink returns a "results" error code instead of the subscription if it isn't found for this account.
-	if ( ( isset( $data['results'] ) && intval( $data['results'] ) < 1 ) || ! isset( $data['subscriptionStatus'] ) ) {
+	// get_datalink_subscription_status() returns a WP_Error for DataLink error codes, so this only catches a response without a status.
+	if ( ! isset( $data['subscriptionStatus'] ) ) {
 		return sprintf( '%s Subscription %s was not found for this CCBill account.', $error_prefix, $subscription_id );
 	}
 

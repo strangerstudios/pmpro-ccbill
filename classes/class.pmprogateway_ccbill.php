@@ -789,7 +789,7 @@ class PMProGateway_CCBill extends PMProGateway {
 			$cancel_status = filter_var($response_body, FILTER_SANITIZE_NUMBER_INT);
 			if ( $cancel_status < 1 ) {
 				// A CCBill Error has occured. They need to contact CCBill
-				$error_code = $this->pmprocb_return_api_response( $cancel_status );
+				$error_code = self::pmprocb_return_api_response( $cancel_status );
 				$cancel_error = sprintf( __( 'Cancellation of subscription id: %s may have failed. Check CCBill Admin to confirm cancellation. Error: %s', 'pmpro-ccbill'), $subscription_id, $error_code );
 			} else {
 				//success, let's return true
@@ -870,10 +870,10 @@ class PMProGateway_CCBill extends PMProGateway {
 	 * Send a request to the CCBill DataLink subscription management API.
 	 *
 	 * A DataLink user is set up either on the main account or on a single subaccount, and CCBill returns
-	 * error -10 when a request authenticates on the other level. The level that last worked is tried first,
-	 * then the other one.
+	 * error -10 when a request authenticates on the other level. The level that last didn't return -10 is
+	 * tried first, then the other one. If DataLink isn't set up on either level, every request makes two calls.
 	 *
-	 * @since 1.2
+	 * @since TBD
 	 *
 	 * @param array $qargs The DataLink action and its arguments, e.g. action and subscriptionId.
 	 * @return array|WP_Error The response from wp_remote_get().
@@ -914,7 +914,7 @@ class PMProGateway_CCBill extends PMProGateway {
 	 *
 	 * Actions that don't return data, and failed requests, return a "results" column with the result code.
 	 *
-	 * @since 1.2
+	 * @since TBD
 	 *
 	 * @param array|WP_Error $response The response from wp_remote_get().
 	 * @return string|null The result code, or null if the response doesn't have one.
