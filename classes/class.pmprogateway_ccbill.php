@@ -1070,7 +1070,12 @@ class PMProGateway_CCBill extends PMProGateway {
 			$myemail = new PMProEmail();
 			$myemail->sendRefundedAdminEmail( $user, $order );
 		} else {
-			$order->notes = trim( $order->notes . ' ' . __( 'Admin: We encountered an issue processing the refund. Please review it in CCBill and complete the refund there.', 'pmpro-ccbill' ));
+			$order->notes = trim( $order->notes . ' ' . sprintf(
+				/* translators: 1: The CCBill DataLink result code. 2: The explanation of the result code. */
+				__( 'Admin: We encountered an issue processing the refund. Please review it in CCBill and complete the refund there. CCBill error %1$s: %2$s', 'pmpro-ccbill' ),
+				$return_value,
+				self::pmprocb_return_api_response( $return_value )
+			) );
 		}
 
 		$order->SaveOrder();
