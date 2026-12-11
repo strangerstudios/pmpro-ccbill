@@ -2,40 +2,40 @@
 # This file is distributed under the GPL-3.0+.
 msgid ""
 msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: Paid Memberships Pro <info@paidmembershipspro.com>\n"
+"Last-Translator: Paid Memberships Pro <info@paidmembershipspro.com>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-11T11:46:00+00:00\n"
 "Project-Id-Version: Paid Memberships Pro - CCBill Gateway 1.2\n"
 "Report-Msgid-Bugs-To: info@paidmembershipspro.com\n"
-"Last-Translator: Paid Memberships Pro <info@paidmembershipspro.com>\n"
-"Language-Team: Paid Memberships Pro <info@paidmembershipspro.com>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-27T13:42:50+00:00\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: pmpro-ccbill\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: pmpro-ccbill.php
+#: pmpro-ccbill.php:3
 msgid "Paid Memberships Pro - CCBill Gateway"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: pmpro-ccbill.php
+#: pmpro-ccbill.php:4
 msgid "https://www.paidmembershipspro.com/add-ons/ccbill"
 msgstr ""
 
 #. Description of the plugin
-#: pmpro-ccbill.php
+#: pmpro-ccbill.php:5
 msgid "PMPro Gateway integration for CCBill"
 msgstr ""
 
 #. Author of the plugin
-#: pmpro-ccbill.php
+#: pmpro-ccbill.php:7
 msgid "Paid Memberships Pro"
 msgstr ""
 
 #. Author URI of the plugin
-#: pmpro-ccbill.php
+#: pmpro-ccbill.php:8
 msgid "https://www.paidmembershipspro.com"
 msgstr ""
 
@@ -49,6 +49,7 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:157
 #: classes/class.pmprogateway_ccbill.php:283
 #: classes/class.pmprogateway_ccbill.php:290
+#: classes/class.pmprogateway_ccbill.php:302
 msgid "CCBill Settings"
 msgstr ""
 
@@ -58,6 +59,8 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:286
 #: classes/class.pmprogateway_ccbill.php:161
 #: classes/class.pmprogateway_ccbill.php:293
+#: classes/class.pmprogateway_ccbill.php:170
+#: classes/class.pmprogateway_ccbill.php:305
 msgid "Paid Memberships Pro: CCBill is currently in Beta."
 msgstr ""
 
@@ -67,6 +70,8 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:287
 #: classes/class.pmprogateway_ccbill.php:162
 #: classes/class.pmprogateway_ccbill.php:294
+#: classes/class.pmprogateway_ccbill.php:171
+#: classes/class.pmprogateway_ccbill.php:306
 msgid "Read the documentation on getting started with Paid Memberships Pro CCBill &raquo;"
 msgstr ""
 
@@ -76,6 +81,8 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:296
 #: classes/class.pmprogateway_ccbill.php:177
 #: classes/class.pmprogateway_ccbill.php:303
+#: classes/class.pmprogateway_ccbill.php:186
+#: classes/class.pmprogateway_ccbill.php:315
 msgid "Client Account Number"
 msgstr ""
 
@@ -85,6 +92,8 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:300
 #: classes/class.pmprogateway_ccbill.php:181
 #: classes/class.pmprogateway_ccbill.php:307
+#: classes/class.pmprogateway_ccbill.php:190
+#: classes/class.pmprogateway_ccbill.php:319
 msgid "Enter the client account number from CCBill"
 msgstr ""
 
@@ -94,6 +103,8 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:307
 #: classes/class.pmprogateway_ccbill.php:186
 #: classes/class.pmprogateway_ccbill.php:314
+#: classes/class.pmprogateway_ccbill.php:195
+#: classes/class.pmprogateway_ccbill.php:326
 msgid "Client SubAccount Number"
 msgstr ""
 
@@ -103,6 +114,8 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:311
 #: classes/class.pmprogateway_ccbill.php:190
 #: classes/class.pmprogateway_ccbill.php:318
+#: classes/class.pmprogateway_ccbill.php:199
+#: classes/class.pmprogateway_ccbill.php:330
 msgid "SubAccount Number You will be using"
 msgstr ""
 
@@ -111,6 +124,8 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:317
 #: classes/class.pmprogateway_ccbill.php:195
 #: classes/class.pmprogateway_ccbill.php:324
+#: classes/class.pmprogateway_ccbill.php:204
+#: classes/class.pmprogateway_ccbill.php:336
 msgid "Datalink Username"
 msgstr ""
 
@@ -119,6 +134,8 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:321
 #: classes/class.pmprogateway_ccbill.php:199
 #: classes/class.pmprogateway_ccbill.php:328
+#: classes/class.pmprogateway_ccbill.php:208
+#: classes/class.pmprogateway_ccbill.php:340
 msgid "Datalink username. This is different than your login username. Contact CCBill for more information."
 msgstr ""
 
@@ -128,6 +145,8 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:327
 #: classes/class.pmprogateway_ccbill.php:204
 #: classes/class.pmprogateway_ccbill.php:334
+#: classes/class.pmprogateway_ccbill.php:213
+#: classes/class.pmprogateway_ccbill.php:346
 msgid "Datalink Password"
 msgstr ""
 
@@ -137,6 +156,8 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:331
 #: classes/class.pmprogateway_ccbill.php:208
 #: classes/class.pmprogateway_ccbill.php:338
+#: classes/class.pmprogateway_ccbill.php:217
+#: classes/class.pmprogateway_ccbill.php:350
 msgid "Datalink pasword. This is different than your login password. Contact CCBill for more information."
 msgstr ""
 
@@ -146,6 +167,8 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:337
 #: classes/class.pmprogateway_ccbill.php:213
 #: classes/class.pmprogateway_ccbill.php:344
+#: classes/class.pmprogateway_ccbill.php:222
+#: classes/class.pmprogateway_ccbill.php:356
 msgid "Flex Form ID"
 msgstr ""
 
@@ -155,6 +178,8 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:341
 #: classes/class.pmprogateway_ccbill.php:217
 #: classes/class.pmprogateway_ccbill.php:348
+#: classes/class.pmprogateway_ccbill.php:226
+#: classes/class.pmprogateway_ccbill.php:360
 msgid "Enter the Flex Form ID from CCBill you will be using. Note you may need to have CCBill enable Dynamic Pricing"
 msgstr ""
 
@@ -163,6 +188,8 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:218
 #: classes/class.pmprogateway_ccbill.php:348
 #: classes/class.pmprogateway_ccbill.php:355
+#: classes/class.pmprogateway_ccbill.php:231
+#: classes/class.pmprogateway_ccbill.php:367
 msgid "Salt"
 msgstr ""
 
@@ -171,6 +198,8 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:222
 #: classes/class.pmprogateway_ccbill.php:352
 #: classes/class.pmprogateway_ccbill.php:359
+#: classes/class.pmprogateway_ccbill.php:235
+#: classes/class.pmprogateway_ccbill.php:371
 msgid "Salt value must be provided by CCBill"
 msgstr ""
 
@@ -179,6 +208,8 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:227
 #: classes/class.pmprogateway_ccbill.php:357
 #: classes/class.pmprogateway_ccbill.php:364
+#: classes/class.pmprogateway_ccbill.php:240
+#: classes/class.pmprogateway_ccbill.php:376
 msgid "CCBill Webhook URL"
 msgstr ""
 
@@ -187,6 +218,8 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:230
 #: classes/class.pmprogateway_ccbill.php:360
 #: classes/class.pmprogateway_ccbill.php:367
+#: classes/class.pmprogateway_ccbill.php:243
+#: classes/class.pmprogateway_ccbill.php:379
 msgid "To fully integrate with CCBill, be sure to use the following for your Webhook URL"
 msgstr ""
 
@@ -194,6 +227,7 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:270
 #: classes/class.pmprogateway_ccbill.php:396
 #: classes/class.pmprogateway_ccbill.php:404
+#: classes/class.pmprogateway_ccbill.php:416
 msgid "Check Out with CCBill"
 msgstr ""
 
@@ -201,6 +235,7 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:270
 #: classes/class.pmprogateway_ccbill.php:396
 #: classes/class.pmprogateway_ccbill.php:404
+#: classes/class.pmprogateway_ccbill.php:416
 msgid "Submit and Confirm"
 msgstr ""
 
@@ -249,6 +284,7 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:671
 #: classes/class.pmprogateway_ccbill.php:673
 #: classes/class.pmprogateway_ccbill.php:681
+#: classes/class.pmprogateway_ccbill.php:695
 msgid "The requested action failed."
 msgstr ""
 
@@ -259,6 +295,7 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:672
 #: classes/class.pmprogateway_ccbill.php:674
 #: classes/class.pmprogateway_ccbill.php:682
+#: classes/class.pmprogateway_ccbill.php:696
 msgid "The arguments provided to authenticate the merchant were invalid or missing."
 msgstr ""
 
@@ -269,6 +306,7 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:673
 #: classes/class.pmprogateway_ccbill.php:675
 #: classes/class.pmprogateway_ccbill.php:683
+#: classes/class.pmprogateway_ccbill.php:697
 msgid "The subscription id provided was invalid or the subscription type is not supported by the requested action."
 msgstr ""
 
@@ -279,6 +317,7 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:674
 #: classes/class.pmprogateway_ccbill.php:676
 #: classes/class.pmprogateway_ccbill.php:684
+#: classes/class.pmprogateway_ccbill.php:698
 msgid "No record was found for the given subscription."
 msgstr ""
 
@@ -289,6 +328,7 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:675
 #: classes/class.pmprogateway_ccbill.php:677
 #: classes/class.pmprogateway_ccbill.php:685
+#: classes/class.pmprogateway_ccbill.php:699
 msgid "The given subscription was not for the account the merchant was authenticated on."
 msgstr ""
 
@@ -299,6 +339,7 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:676
 #: classes/class.pmprogateway_ccbill.php:678
 #: classes/class.pmprogateway_ccbill.php:686
+#: classes/class.pmprogateway_ccbill.php:700
 msgid "The arguments provided for the requested action were invalid or missing."
 msgstr ""
 
@@ -309,6 +350,7 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:677
 #: classes/class.pmprogateway_ccbill.php:679
 #: classes/class.pmprogateway_ccbill.php:687
+#: classes/class.pmprogateway_ccbill.php:701
 msgid "The requested action was invalid"
 msgstr ""
 
@@ -319,6 +361,7 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:678
 #: classes/class.pmprogateway_ccbill.php:680
 #: classes/class.pmprogateway_ccbill.php:688
+#: classes/class.pmprogateway_ccbill.php:702
 msgid "There was an internal error or a database error and the requested action could not complete."
 msgstr ""
 
@@ -329,6 +372,7 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:679
 #: classes/class.pmprogateway_ccbill.php:681
 #: classes/class.pmprogateway_ccbill.php:689
+#: classes/class.pmprogateway_ccbill.php:703
 msgid "The IP Address the merchant was attempting to authenticate on was not in the valid range."
 msgstr ""
 
@@ -339,6 +383,7 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:680
 #: classes/class.pmprogateway_ccbill.php:682
 #: classes/class.pmprogateway_ccbill.php:690
+#: classes/class.pmprogateway_ccbill.php:704
 msgid "The merchant’s account has been deactivated for use on the Datalink system or the merchant is not permitted to perform the requested action"
 msgstr ""
 
@@ -349,6 +394,7 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:681
 #: classes/class.pmprogateway_ccbill.php:683
 #: classes/class.pmprogateway_ccbill.php:691
+#: classes/class.pmprogateway_ccbill.php:705
 msgid "The merchant has not been set up to use the Datalink system."
 msgstr ""
 
@@ -359,6 +405,7 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:682
 #: classes/class.pmprogateway_ccbill.php:684
 #: classes/class.pmprogateway_ccbill.php:692
+#: classes/class.pmprogateway_ccbill.php:706
 msgid "Subscription is not eligible for a discount, recurring price less than $5.00."
 msgstr ""
 
@@ -369,6 +416,7 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:683
 #: classes/class.pmprogateway_ccbill.php:685
 #: classes/class.pmprogateway_ccbill.php:693
+#: classes/class.pmprogateway_ccbill.php:707
 msgid "The merchant has unsuccessfully logged into the system 3 or more times in the last hour. The merchant should wait an hour before attempting to login again and is advised to review the login information."
 msgstr ""
 
@@ -379,6 +427,7 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:684
 #: classes/class.pmprogateway_ccbill.php:686
 #: classes/class.pmprogateway_ccbill.php:694
+#: classes/class.pmprogateway_ccbill.php:708
 msgid "Merchant over refund threshold"
 msgstr ""
 
@@ -389,6 +438,7 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:685
 #: classes/class.pmprogateway_ccbill.php:687
 #: classes/class.pmprogateway_ccbill.php:695
+#: classes/class.pmprogateway_ccbill.php:709
 msgid "Merchant over void threshold"
 msgstr ""
 
@@ -399,6 +449,7 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:686
 #: classes/class.pmprogateway_ccbill.php:688
 #: classes/class.pmprogateway_ccbill.php:696
+#: classes/class.pmprogateway_ccbill.php:710
 msgid "Transaction limit reached"
 msgstr ""
 
@@ -409,6 +460,7 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:687
 #: classes/class.pmprogateway_ccbill.php:689
 #: classes/class.pmprogateway_ccbill.php:697
+#: classes/class.pmprogateway_ccbill.php:711
 msgid "Purchase limit reached"
 msgstr ""
 
@@ -419,6 +471,7 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:694
 #: classes/class.pmprogateway_ccbill.php:696
 #: classes/class.pmprogateway_ccbill.php:704
+#: classes/class.pmprogateway_ccbill.php:718
 msgid "Error Code Unknown"
 msgstr ""
 
@@ -477,6 +530,7 @@ msgstr ""
 #: webhook.php:243
 #: webhook.php:292
 #: webhook.php:415
+#: webhook.php:440
 #, php-format
 msgid "Subscription Cancelled (%s)"
 msgstr ""
@@ -488,6 +542,7 @@ msgstr ""
 #: webhook.php:263
 #: webhook.php:312
 #: webhook.php:500
+#: webhook.php:525
 #, php-format
 msgid "Logged On: %s"
 msgstr ""
@@ -499,6 +554,7 @@ msgstr ""
 #: webhook.php:278
 #: webhook.php:327
 #: webhook.php:518
+#: webhook.php:543
 msgid "CCBill Webhook Log"
 msgstr ""
 
@@ -520,6 +576,7 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:854
 #: classes/class.pmprogateway_ccbill.php:856
 #: classes/class.pmprogateway_ccbill.php:914
+#: classes/class.pmprogateway_ccbill.php:968
 #, php-format
 msgid "Subscription status for subscription id: %s may have failed. Check CCBill Admin to confirm status"
 msgstr ""
@@ -529,6 +586,7 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:866
 #: classes/class.pmprogateway_ccbill.php:868
 #: classes/class.pmprogateway_ccbill.php:926
+#: classes/class.pmprogateway_ccbill.php:980
 msgid "Empty response from CCBill."
 msgstr ""
 
@@ -542,6 +600,8 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:989
 #: classes/class.pmprogateway_ccbill.php:942
 #: classes/class.pmprogateway_ccbill.php:1013
+#: classes/class.pmprogateway_ccbill.php:996
+#: classes/class.pmprogateway_ccbill.php:1054
 msgid "Invalid CSV response from CCBill."
 msgstr ""
 
@@ -550,6 +610,7 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:890
 #: classes/class.pmprogateway_ccbill.php:892
 #: classes/class.pmprogateway_ccbill.php:950
+#: classes/class.pmprogateway_ccbill.php:1004
 msgid "Mismatched CSV columns and values."
 msgstr ""
 
@@ -574,6 +635,8 @@ msgstr ""
 #: classes/class.pmprogateway_ccbill.php:978
 #: classes/class.pmprogateway_ccbill.php:980
 #: classes/class.pmprogateway_ccbill.php:1004
+#: classes/class.pmprogateway_ccbill.php:1045
+#: classes/class.pmprogateway_ccbill.php:1054
 msgid "Admin: There was a problem processing the refund."
 msgstr ""
 
@@ -587,11 +650,13 @@ msgstr ""
 
 #: classes/class.pmprogateway_ccbill.php:165
 #: classes/class.pmprogateway_ccbill.php:169
+#: classes/class.pmprogateway_ccbill.php:178
 msgid "Settings"
 msgstr ""
 
 #: classes/class.pmprogateway_ccbill.php:270
 #: classes/class.pmprogateway_ccbill.php:277
+#: classes/class.pmprogateway_ccbill.php:289
 msgid "CCBill is a global payment gateway that enables online businesses to accept credit card, debit card, and ACH payments while offering built-in fraud protection, subscription billing management, and compliance with international regulations."
 msgstr ""
 
@@ -604,5 +669,13 @@ msgstr ""
 
 #: classes/class.pmprogateway_ccbill.php:235
 #: classes/class.pmprogateway_ccbill.php:368
+#: classes/class.pmprogateway_ccbill.php:244
+#: classes/class.pmprogateway_ccbill.php:380
 msgid "Webhooks are only accepted from CCBill's IP addresses unless they can be confirmed through DataLink, so if your site is behind a proxy or CDN, make sure your DataLink credentials are set and working or allow CCBill's IP addresses through."
+msgstr ""
+
+#. translators: 1: The CCBill DataLink result code. 2: The explanation of the result code.
+#: classes/class.pmprogateway_ccbill.php:1077
+#, php-format
+msgid "Admin: We encountered an issue processing the refund. Please review it in CCBill and complete the refund there. CCBill error %1$s: %2$s"
 msgstr ""
