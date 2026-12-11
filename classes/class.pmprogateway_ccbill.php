@@ -869,8 +869,10 @@ class PMProGateway_CCBill extends PMProGateway {
 			$update_array['startdate'] = date( 'Y-m-d H:i:s', strtotime( $data['signupDate'] ) );
 		}
 
-		if ( isset( $data['expirationDate'] ) && ! empty( $data['expirationDate'] ) ) {
-			$update_array['next_payment_date'] = date( 'Y-m-d H:i:s', strtotime( $data['expirationDate'] ) );
+		// Active subscriptions return nextBillingDate (YYYYMMDD); expirationDate is a cancelled subscription's paid-through date.
+		// Use the end of the billing day, which the member has paid through.
+		if ( ! empty( $data['nextBillingDate'] ) && false !== strtotime( $data['nextBillingDate'] ) ) {
+			$update_array['next_payment_date'] = date( 'Y-m-d 23:59:59', strtotime( $data['nextBillingDate'] ) );
 		}
 
 		// Update subscription object
