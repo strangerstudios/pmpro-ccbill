@@ -36,11 +36,16 @@ Please post it in the GitHub issue tracker here: https://github.com/strangerstud
 Please visit our premium support site at http://www.paidmembershipspro.com for more documentation and our support forums.
 
 == Changelog ==
-= TBD =
-* BUG FIX: Fixed an issue where the next payment date never moved forward after a renewal, so members who had renewed lost access immediately when they cancelled instead of at the end of their paid period. The next payment date is now taken from CCBill's next billing date.
-* ENHANCEMENT: When CCBill declines a refund, the order note now includes CCBill's error code and what it means. #76 (@andrewlimaza)
+= 1.3 - 2026-12-11 =
+* BUG FIX: Fixed an issue where the next payment date never moved forward after a renewal, so members who had renewed lost access immediately when they cancelled instead of at the end of their paid period. The next payment date is now taken from CCBill's next billing date. #78 (@dwanjuki)
+* BUG FIX: Fixed an issue where CCBill could resend the NewSaleSuccess webhook for a completed checkout and the checkout would run again, cancelling the member's new subscription at CCBill while their membership stayed active. Webhooks for orders that have already been processed are now skipped. #71 (@dwanjuki)
+* BUG FIX: Fixed an issue where tax was only charged on the initial payment and not on CCBill rebills. When tax is set up, the recurring price sent to CCBill now includes tax. This applies to new checkouts only. #74 (@dparker1005)
 * BUG FIX: Fixed an issue where renewal orders recorded the tax charged by CCBill as part of the subtotal. When the renewal amount is the subscription's billing amount plus tax, the tax is now saved separately. #75 (@andrewlimaza)
 * BUG FIX: Fixed an issue where cancellations, refunds and subscription syncs could fail with "The merchant has not been set up to use the Datalink system" when the DataLink user was set up on the main CCBill account. Requests now work whether the DataLink user is set up on the main account or on a subaccount. #70 (@andrewlimaza)
+* BUG FIX: Fixed an issue where the member's refund email was sent to the admin who processed the refund instead of the member. #72 (@dparker1005)
+* BUG FIX: Fixed an issue where an invalid response from CCBill to a refund request was reported as a successful refund. The refund now fails and a note is added to the order. #72 (@dparker1005)
+* BUG FIX: Fixed an issue where the Add On replaced Paid Memberships Pro's setup check with its own, so sites using another gateway were shown as not set up and missing required pages were not flagged. The CCBill settings are now only checked when CCBill is the active gateway. #73 (@dparker1005)
+* ENHANCEMENT: When CCBill declines a refund, the order note now includes CCBill's error code and what it means. #76 (@andrewlimaza)
 
 = 1.2 - 2026-10-27 =
 * SECURITY: Webhook requests are now only processed if they come from CCBill's IP addresses or can be confirmed through DataLink. If your site is behind a proxy or CDN, make sure your DataLink credentials are set. #68 (@dparker1005)
