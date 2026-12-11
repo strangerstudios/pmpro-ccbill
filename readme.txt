@@ -1,9 +1,9 @@
 === Paid Memberships Pro - CCBill Add On ===
 Contributors: strangerstudios
 Tags: paid memberships pro, payment gateway, ccbill
-Requires at least: 5.5
-Tested up to: 6.8
-Stable tag: 1.2
+Requires at least: 6.0
+Tested up to: 7.2
+Stable tag: 1.3
 
 Adds the ability to accept payments using the CCBill Payment Gateway
 
