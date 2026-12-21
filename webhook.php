@@ -65,6 +65,29 @@ switch ( $event_type ) {
 			pmpro_ccbill_Exit();
 		}
 
+		// Only complete the order if the sale's prices match it.
+		$amount_error = pmpro_ccbill_check_sale_amounts( $morder, $response );
+		if ( ! empty( $amount_error ) ) {
+			pmpro_ccbill_webhook_log( sprintf( 'Order #%s was not completed. %s', $morder->id, $amount_error ) );
+
+			$note = sprintf(
+				/* translators: 1: CCBill subscription ID, 2: CCBill transaction ID, 3: what didn't match. */
+				__( 'CCBill sale %1$s (transaction %2$s) did not match this order, so the membership level was not given. %3$s Check this sale in CCBill.', 'pmpro-ccbill' ),
+				isset( $response['subscriptionId'] ) ? $response['subscriptionId'] : '',
+				isset( $response['transactionId'] ) ? $response['transactionId'] : '',
+				$amount_error
+			);
+			if ( method_exists( $morder, 'add_order_note' ) ) {
+				$morder->add_order_note( $note );
+			} else {
+				$morder->notes = trim( $morder->notes . "\n" . $note );
+			}
+			$morder->status = 'review';
+			$morder->saveOrder();
+
+			pmpro_ccbill_Exit();
+		}
+
 		// Let's save the order data that may be needed. Ensure that there is a recurring amount passed in, sandbox passes this even for one-time payments.
 		if ( ! empty( $response['subscriptionId'] ) && (  isset( $response['subscriptionRecurringPrice'] ) && intval( $response['subscriptionRecurringPrice'] ) > 0 ) ) {
 			$morder->subscription_transaction_id = sanitize_text_field( $response['subscriptionId'] );
@@ -251,6 +274,81 @@ function pmpro_ccbill_verify_webhook_source( $event_type, $response ) {
 		if ( ! isset( $data['timesRebilled'] ) || intval( $data['timesRebilled'] ) <= $recorded_renewals ) {
 			return sprintf( '%s Subscription %s has been rebilled %s times and %d renewals are already recorded.', $error_prefix, $subscription_id, isset( $data['timesRebilled'] ) ? $data['timesRebilled'] : '(missing)', $recorded_renewals );
 		}
+	}
+
+	return '';
+}
+
+/**
+ * Check that a NewSaleSuccess webhook's prices and currency match the order it is completing.
+ *
+ * The prices are compared to the ones that were sent to CCBill for this order at checkout. For orders
+ * created before those were saved, they are calculated from the order and its checkout level instead.
+ *
+ * @since TBD
+ *
+ * @param MemberOrder $morder   The order that the sale is for.
+ * @param array       $response The sanitized webhook postback data.
+ * @return string A description of what didn't match, or an empty string if everything matched.
+ */
+function pmpro_ccbill_check_sale_amounts( $morder, $response ) {
+	$format = function ( $amount ) {
+		return number_format( (float) $amount, 2, '.', '' );
+	};
+
+	$sent = get_pmpro_membership_order_meta( $morder->id, 'ccbill_checkout_prices', true );
+	if ( is_array( $sent ) && isset( $sent['initialPrice'] ) && '' !== $sent['initialPrice'] ) {
+		$expected_initial   = array( $format( $sent['initialPrice'] ) );
+		$expected_recurring = ( isset( $sent['recurringPrice'] ) && '' !== $sent['recurringPrice'] ) ? $format( $sent['recurringPrice'] ) : '';
+		$expected_currency  = isset( $sent['currencyCode'] ) ? $sent['currencyCode'] : '';
+	} else {
+		// Calculate the prices the same way as PMProGateway_CCBill::sendToCCBill(). The order total is also accepted for the initial price.
+		$expected_initial = array(
+			$format( pmpro_round_price( (float) $morder->subtotal + (float) $morder->getTaxForPrice( $morder->subtotal ) ) ),
+			$format( pmpro_round_price( (float) $morder->total ) ),
+		);
+
+		// The level at checkout, including any discount code. Fall back to the order's level, like pmpro_ccbill_ChangeMembershipLevel().
+		$level = get_pmpro_membership_order_meta( $morder->id, 'checkout_level', true );
+		$level = is_array( $level ) ? (object) $level : null;
+		if ( empty( $level ) || ! isset( $level->billing_amount ) ) {
+			$level = empty( $morder->membership_id ) ? null : pmpro_getLevel( intval( $morder->membership_id ) );
+		}
+		if ( empty( $level ) ) {
+			return 'The membership level for the order could not be found.';
+		}
+
+		$expected_recurring = '';
+		if ( pmpro_isLevelRecurring( $level ) ) {
+			$expected_recurring = $format( pmpro_round_price( (float) $level->billing_amount + (float) $morder->getTaxForPrice( $level->billing_amount ) ) );
+		}
+		$expected_currency = PMProGateway_CCBill::get_currency_code();
+	}
+
+	// The currency is the same for every level, but check it if CCBill sent it.
+	if ( ! empty( $expected_currency ) && isset( $response['subscriptionCurrencyCode'] ) && '' !== $response['subscriptionCurrencyCode'] && intval( $response['subscriptionCurrencyCode'] ) !== intval( $expected_currency ) ) {
+		return sprintf( 'The currency code was %s but %s was expected.', $response['subscriptionCurrencyCode'], $expected_currency );
+	}
+
+	if ( ! isset( $response['subscriptionInitialPrice'] ) || ! is_numeric( $response['subscriptionInitialPrice'] ) ) {
+		return 'The initial price was missing.';
+	}
+	$paid_initial = $format( $response['subscriptionInitialPrice'] );
+	if ( ! in_array( $paid_initial, $expected_initial, true ) ) {
+		return sprintf( 'The initial price was %s but %s was expected.', $paid_initial, $expected_initial[0] );
+	}
+
+	// One-time payments have no recurring price to check (CCBill's sandbox sends one anyway).
+	if ( '' === $expected_recurring ) {
+		return '';
+	}
+
+	if ( ! isset( $response['subscriptionRecurringPrice'] ) || ! is_numeric( $response['subscriptionRecurringPrice'] ) ) {
+		return 'The recurring price was missing.';
+	}
+	$paid_recurring = $format( $response['subscriptionRecurringPrice'] );
+	if ( $paid_recurring !== $expected_recurring ) {
+		return sprintf( 'The recurring price was %s but %s was expected.', $paid_recurring, $expected_recurring );
 	}
 
 	return '';

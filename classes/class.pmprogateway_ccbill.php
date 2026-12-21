@@ -661,6 +661,13 @@ class PMProGateway_CCBill extends PMProGateway {
 		 */
 		$ccbill_args = apply_filters( 'pmpro_ccbill_checkout_args', $ccbill_args, $order );
 
+		// Remember the prices sent to CCBill so that the NewSaleSuccess webhook can be checked against them.
+		update_pmpro_membership_order_meta( $order->id, 'ccbill_checkout_prices', array(
+			'initialPrice'   => isset( $ccbill_args['initialPrice'] ) ? $ccbill_args['initialPrice'] : '',
+			'recurringPrice' => isset( $ccbill_args['recurringPrice'] ) ? $ccbill_args['recurringPrice'] : '',
+			'currencyCode'   => isset( $ccbill_args['currencyCode'] ) ? $ccbill_args['currencyCode'] : '',
+		) );
+
 		$ccbill_url	= add_query_arg( $ccbill_args, $ccbill_flex_forms_url );
 
 		//redirect to CCBill
