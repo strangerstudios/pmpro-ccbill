@@ -144,7 +144,7 @@ class PMProGateway_CCBill extends PMProGateway {
 	 *
 	 * @param string $feature The feature to check.
 	 * @return bool True if the gateway supports the feature, false if not.
-	 * @since TBD
+	 * @since 1.3.1
 	 */
 	public static function supports( $feature ) {
 		$supports = array(
@@ -161,7 +161,7 @@ class PMProGateway_CCBill extends PMProGateway {
 	/**
 	 * Display fields for this gateway's options
 	 * 
-	 * @since TBD
+	 * @since 1.3.1
 	 */
 	static function show_settings_fields() {
 		?>
@@ -254,7 +254,7 @@ class PMProGateway_CCBill extends PMProGateway {
 	/**
 	 * Save the payment gateway settings fields for PMPro V3.5+.
 	 * 
-	 * @since TBD
+	 * @since 1.3.1
 	 */
 	public static function save_settings_fields() {
 		$settings_to_save = array(
@@ -281,7 +281,7 @@ class PMProGateway_CCBill extends PMProGateway {
 	/**
 	 * Get a description for this gateway.
 	 *
-	 * @since TBD
+	 * @since 1.3.1
 	 *
 	 * @return string
 	 */
@@ -543,7 +543,7 @@ class PMProGateway_CCBill extends PMProGateway {
 	 * Send the user to CCBill to pay.
 	 *
 	 * @param MemberOrder $order  MemberOrder object for this checkout.
-	 * @since TBD
+	 * @since 1.3.1
 	 */
 	function sendToCCBill( &$order ) {
 		global $pmpro_currency;
@@ -657,7 +657,7 @@ class PMProGateway_CCBill extends PMProGateway {
 		/**
 		 * Filter the CCBill checkout arguments to allow more flexibility.
 		 * @param array $ccbill_args array The CCBill checkout arguments generated for checkout.
-		 * @since TBD
+		 * @since 1.3.1
 		 */
 		$ccbill_args = apply_filters( 'pmpro_ccbill_checkout_args', $ccbill_args, $order );
 
@@ -681,7 +681,7 @@ class PMProGateway_CCBill extends PMProGateway {
 	 *
 	 * @param MemberOrder $order The order object.
 	 * @return boolean True if canceled successfuly, false otherwise.
-	 * @since TBD
+	 * @since 1.3.1
 	 */
 	function cancel( &$order ) {
 		//require a payment transaction id
@@ -770,7 +770,7 @@ class PMProGateway_CCBill extends PMProGateway {
 	 *
 	 * @param PMPro_Subscription $subscription to cancel.
 	 * @return bool True if successful, false otherwise.
-	 * @since TBD
+	 * @since 1.3.1
 	 */
 	function cancel_subscription( $subscription ) {
 		//get subscription id
@@ -783,7 +783,7 @@ class PMProGateway_CCBill extends PMProGateway {
 	 *
 	 * @param String $subscription_id The subscription id of the subscription to cancel.
 	 * @return bool True if successful, false otherwise.
-	 * @since TBD
+	 * @since 1.3.1
 	 */
 	function cancel_subscription_at_gateway( $subscription_id ) {
 		$response = self::datalink_request( array(
@@ -833,7 +833,7 @@ class PMProGateway_CCBill extends PMProGateway {
 	 *
 	 * @param PMPro_Subscription $subscription The subscription object.
 	 * @return string|null Error message is returned if update fails.
-	 * @since TBD
+	 * @since 1.3.1
 	 */
 	public function update_subscription_info( $subscription ) {
 
@@ -893,7 +893,7 @@ class PMProGateway_CCBill extends PMProGateway {
 	 * error -10 when a request authenticates on the other level. The level that last didn't return -10 is
 	 * tried first, then the other one. If DataLink isn't set up on either level, every request makes two calls.
 	 *
-	 * @since TBD
+	 * @since 1.3.1
 	 *
 	 * @param array $qargs The DataLink action and its arguments, e.g. action and subscriptionId.
 	 * @return array|WP_Error The response from wp_remote_get().
@@ -934,7 +934,7 @@ class PMProGateway_CCBill extends PMProGateway {
 	 *
 	 * Actions that don't return data, and failed requests, return a "results" column with the result code.
 	 *
-	 * @since TBD
+	 * @since 1.3.1
 	 *
 	 * @param array|WP_Error $response The response from wp_remote_get().
 	 * @return string|null The result code, or null if the response doesn't have one.

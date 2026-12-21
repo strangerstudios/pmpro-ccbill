@@ -285,7 +285,7 @@ function pmpro_ccbill_verify_webhook_source( $event_type, $response ) {
  * The prices are compared to the ones that were sent to CCBill for this order at checkout. For orders
  * created before those were saved, they are calculated from the order and its checkout level instead.
  *
- * @since TBD
+ * @since 1.3.1
  *
  * @param MemberOrder $morder   The order that the sale is for.
  * @param array       $response The sanitized webhook postback data.
@@ -359,7 +359,7 @@ function pmpro_ccbill_check_sale_amounts( $morder, $response ) {
  *
  * CCBill's webhook IP ranges are x.x.x.1-254 in these blocks: https://ccbill.com/doc/webhooks-user-guide
  *
- * @since TBD
+ * @since 1.3.1
  *
  * @param string $ip The IP address.
  * @return bool True if the IP address is one of CCBill's.
@@ -381,7 +381,7 @@ function pmpro_ccbill_is_ccbill_ip( $ip ) {
  * Cloudflare is supported by default: its CF-Connecting-IP header is used when the request came from one of
  * Cloudflare's IP addresses. Anyone can send that header straight to the site, so it is ignored otherwise.
  *
- * @since TBD
+ * @since 1.3.1
  *
  * @param string $remote_ip The IP address that the request came from (REMOTE_ADDR).
  * @return string The forwarded IP address, or an empty string if the request wasn't forwarded by a known proxy.
@@ -399,7 +399,7 @@ function pmpro_ccbill_get_webhook_forwarded_ip( $remote_ip ) {
 	 * after checking that $remote_ip is one of your proxy's IP addresses: anyone can send a forwarding header
 	 * straight to your site. Webhooks forwarded from a CCBill IP address are still confirmed through DataLink.
 	 *
-	 * @since TBD
+	 * @since 1.3.1
 	 *
 	 * @param string $forwarded_ip The forwarded IP address, or an empty string if the request wasn't forwarded by Cloudflare.
 	 * @param string $remote_ip    The IP address that the request came from (REMOTE_ADDR).
@@ -414,7 +414,7 @@ function pmpro_ccbill_get_webhook_forwarded_ip( $remote_ip ) {
  *
  * From https://www.cloudflare.com/ips/ (checked 2026-12-21).
  *
- * @since TBD
+ * @since 1.3.1
  *
  * @return array IPv4 and IPv6 ranges in CIDR notation.
  */
@@ -448,7 +448,7 @@ function pmpro_ccbill_get_cloudflare_ip_ranges() {
 /**
  * Check whether an IP address is in any of the given ranges.
  *
- * @since TBD
+ * @since 1.3.1
  *
  * @param string $ip     An IPv4 or IPv6 address.
  * @param array  $ranges Ranges in CIDR notation, e.g. 192.0.2.0/24 or 2001:db8::/32.
@@ -671,11 +671,11 @@ function pmpro_ccbill_AddRenewal( array $response, $status = 'success' ) : void 
  *
  * @param MemberOrder $morder The order object.
  * return bool True if the cancellation was successful, false otherwise.
- * @since TBD
- * @deprecated TBD
+ * @since 1.3.1
+ * @deprecated 1.3.1
  */
 function pmpro_ccbill_RecurringCancel( $morder ) {
-	_deprecated_function( __FUNCTION__, 'TBD', 'pmpro_handle_subscription_cancellation_at_gateway' );
+	_deprecated_function( __FUNCTION__, '1.3.1', 'pmpro_handle_subscription_cancellation_at_gateway' );
 
 	global $pmpro_error;
 	$worked = pmpro_cancelMembershipLevel( $morder->membership_level->id, $morder->user_id, 'inactive' );

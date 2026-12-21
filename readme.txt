@@ -3,7 +3,7 @@ Contributors: strangerstudios
 Tags: paid memberships pro, payment gateway, ccbill
 Requires at least: 6.0
 Tested up to: 7.2
-Stable tag: 1.3
+Stable tag: 1.3.1
 
 Adds the ability to accept payments using the CCBill Payment Gateway
 
@@ -36,6 +36,10 @@ Please post it in the GitHub issue tracker here: https://github.com/strangerstud
 Please visit our premium support site at http://www.paidmembershipspro.com for more documentation and our support forums.
 
 == Changelog ==
+= 1.3.1 - 2026-12-21 =
+* SECURITY: Improved webhook verification. Webhooks that don't come from CCBill's IP addresses are only accepted when they can be confirmed through DataLink, and new sales are only completed when the amount paid matches the order. Thanks to Zen for the report. #79, #80 (@andrewlimaza)
+* ENHANCEMENT: Webhooks forwarded by Cloudflare are now recognized automatically. Sites behind another proxy or CDN should pass the visitor's IP address to WordPress, or use the new `pmpro_ccbill_webhook_forwarded_ip` filter, so new sales can be completed. #79 (@andrewlimaza)
+
 = 1.3 - 2026-12-11 =
 * BUG FIX: Fixed an issue where the next payment date never moved forward after a renewal, so members who had renewed lost access immediately when they cancelled instead of at the end of their paid period. The next payment date is now taken from CCBill's next billing date. #78 (@dwanjuki)
 * BUG FIX: Fixed an issue where CCBill could resend the NewSaleSuccess webhook for a completed checkout and the checkout would run again, cancelling the member's new subscription at CCBill while their membership stayed active. Webhooks for orders that have already been processed are now skipped. #71 (@dwanjuki)
