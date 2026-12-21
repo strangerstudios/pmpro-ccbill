@@ -135,7 +135,8 @@ switch ( $event_type ) {
  * Make sure that a webhook request came from CCBill.
  *
  * Requests from CCBill's webhook IP addresses are accepted. Otherwise (e.g. for sites behind a proxy or CDN),
- * the event must be confirmed through DataLink. If DataLink can't confirm it, the request is rejected.
+ * Cancellation, Expiration and RenewalSuccess events must be confirmed through DataLink. NewSaleSuccess and
+ * RenewalFailure events can't be confirmed through DataLink, so they are only accepted from CCBill's IP addresses.
  *
  * @since 1.2
  *
@@ -146,8 +147,22 @@ switch ( $event_type ) {
 function pmpro_ccbill_verify_webhook_source( $event_type, $response ) {
 	global $wpdb;
 
-	// Only REMOTE_ADDR is checked. Forwarding headers can be set by anyone.
+	// Only REMOTE_ADDR is checked by default. Forwarding headers can be set by anyone.
 	$remote_ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+
+	/**
+	 * Filter the IP address that a CCBill webhook request is checked against.
+	 *
+	 * Sites behind a proxy or CDN can return the visitor IP address that the proxy forwards, such as Cloudflare's
+	 * CF-Connecting-IP header. Only do this after checking that REMOTE_ADDR is one of your proxy's IP addresses.
+	 * Anyone can send a forwarding header, so trusting it without that check lets anyone pass as CCBill.
+	 *
+	 * @since TBD
+	 *
+	 * @param string $remote_ip The IP address the request came from (REMOTE_ADDR).
+	 */
+	$remote_ip = apply_filters( 'pmpro_ccbill_webhook_remote_ip', $remote_ip );
+	$remote_ip = is_string( $remote_ip ) ? trim( $remote_ip ) : '';
 
 	// CCBill's webhook IP ranges are x.x.x.1-254 in these blocks: https://ccbill.com/doc/webhooks-user-guide
 	if ( filter_var( $remote_ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 ) ) {
@@ -156,6 +171,17 @@ function pmpro_ccbill_verify_webhook_source( $event_type, $response ) {
 		if ( in_array( $block, array( '64.38.212', '64.38.215', '64.38.240', '64.38.241' ), true ) && $octets[3] >= 1 && $octets[3] <= 254 ) {
 			return '';
 		}
+	}
+
+	// DataLink can confirm that a subscription exists, but not what was paid for it or which order it was for.
+	// A real subscription for a cheaper level could be used to complete a more expensive order, so sales are only accepted from CCBill.
+	if ( 'NewSaleSuccess' === $event_type ) {
+		return sprintf( 'Webhook rejected. The NewSaleSuccess request came from %s, which is not a CCBill IP address. New sales are only accepted from CCBill\'s IP addresses. If your site is behind a proxy or CDN, pass the visitor IP address to WordPress or use the pmpro_ccbill_webhook_remote_ip filter.', $remote_ip );
+	}
+
+	// DataLink can't confirm that a renewal payment failed, and the subscription stays active while CCBill retries it.
+	if ( 'RenewalFailure' === $event_type ) {
+		return sprintf( 'Webhook rejected. The RenewalFailure request came from %s, which is not a CCBill IP address. Failed renewals can\'t be confirmed through DataLink. If your site is behind a proxy or CDN, pass the visitor IP address to WordPress or use the pmpro_ccbill_webhook_remote_ip filter.', $remote_ip );
 	}
 
 	// Not from a CCBill IP address, so confirm the subscription through DataLink instead.
@@ -180,43 +206,11 @@ function pmpro_ccbill_verify_webhook_source( $event_type, $response ) {
 		return sprintf( '%s Subscription %s was not found for this CCBill account.', $error_prefix, $subscription_id );
 	}
 
-	if ( 'NewSaleSuccess' === $event_type ) {
-		// The sale must not have been voided, refunded or charged back.
-		foreach ( array( 'voidsIssued', 'refundsIssued', 'chargebacksIssued' ) as $key ) {
-			if ( ! isset( $data[ $key ] ) || 0 !== intval( $data[ $key ] ) ) {
-				return sprintf( '%s Subscription %s has %s: %s.', $error_prefix, $subscription_id, $key, isset( $data[ $key ] ) ? $data[ $key ] : '(missing)' );
-			}
-		}
-
-		$morder = new MemberOrder( isset( $response['X-pmpro_orderid'] ) ? $response['X-pmpro_orderid'] : 0 );
-		if ( empty( $morder->id ) ) {
-			return $error_prefix . ' The order could not be found.';
-		}
-
-		// The subscription must not already be used by another order.
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$other_order_id = $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT o.id FROM $wpdb->pmpro_membership_orders o
-				LEFT JOIN $wpdb->pmpro_membership_ordermeta om ON om.pmpro_membership_order_id = o.id AND om.meta_key = 'ccbill_subscription_id'
-				WHERE o.id <> %d AND ( o.subscription_transaction_id = %s OR o.payment_transaction_id = %s OR om.meta_value = %s )
-				LIMIT 1",
-				$morder->id,
-				$subscription_id,
-				$subscription_id,
-				$subscription_id
-			)
-		);
-		if ( ! empty( $other_order_id ) ) {
-			return sprintf( '%s Subscription %s is already used by order #%s.', $error_prefix, $subscription_id, $other_order_id );
-		}
-
-		// The subscription must have been created around the time of the order. CCBill's signupDate (YYYYMMDD) isn't in UTC,
-		// so allow the day before the order's date (time zones) through 2 days after it (slow checkouts or delayed webhooks).
-		$signup_date = ( isset( $data['signupDate'] ) && preg_match( '/^\d{8}$/', $data['signupDate'] ) ) ? strtotime( $data['signupDate'] ) : false;
-		$order_date  = strtotime( gmdate( 'Y-m-d', $morder->getTimestamp( true ) ) );
-		if ( empty( $signup_date ) || $signup_date < $order_date - DAY_IN_SECONDS || $signup_date > $order_date + 2 * DAY_IN_SECONDS ) {
-			return sprintf( '%s Subscription %s signupDate (%s) is not close to the date of order #%s (%s).', $error_prefix, $subscription_id, isset( $data['signupDate'] ) ? $data['signupDate'] : '(missing)', $morder->id, gmdate( 'Ymd', $order_date ) );
+	if ( in_array( $event_type, array( 'Cancellation', 'Expiration' ), true ) ) {
+		// The subscription must no longer be active at CCBill. subscriptionStatus is 0 when it is inactive, 1 when it is active
+		// but the customer has cancelled, and 2 when it is active and not cancelled (CCBill API Guide, viewSubscriptionStatus).
+		if ( ! is_numeric( $data['subscriptionStatus'] ) || intval( $data['subscriptionStatus'] ) > 1 ) {
+			return sprintf( '%s Subscription %s is not cancelled or expired at CCBill (subscriptionStatus: %s).', $error_prefix, $subscription_id, $data['subscriptionStatus'] );
 		}
 	} elseif ( 'RenewalSuccess' === $event_type ) {
 		// CCBill must have rebilled the subscription more times than we have recorded renewals for it,
