@@ -134,9 +134,14 @@ switch ( $event_type ) {
 /**
  * Make sure that a webhook request came from CCBill.
  *
- * Requests from CCBill's webhook IP addresses are accepted. Otherwise (e.g. for sites behind a proxy or CDN),
- * Cancellation, Expiration and RenewalSuccess events must be confirmed through DataLink. NewSaleSuccess and
- * RenewalFailure events can't be confirmed through DataLink, so they are only accepted from CCBill's IP addresses.
+ * Requests sent directly from CCBill's webhook IP addresses are accepted.
+ *
+ * Requests that a proxy or CDN forwarded from a CCBill IP address (see pmpro_ccbill_get_webhook_forwarded_ip())
+ * must also be confirmed through DataLink, since a forwarded IP address is only as trustworthy as the proxy.
+ *
+ * Other requests are only accepted for events that DataLink can confirm. NewSaleSuccess and RenewalFailure
+ * can't be confirmed through DataLink: it doesn't show what was paid for a subscription, which order it was for,
+ * or that a renewal failed.
  *
  * @since 1.2
  *
@@ -147,45 +152,25 @@ switch ( $event_type ) {
 function pmpro_ccbill_verify_webhook_source( $event_type, $response ) {
 	global $wpdb;
 
-	// Only REMOTE_ADDR is checked by default. Forwarding headers can be set by anyone.
+	// Forwarding headers can be set by anyone, so the address that the request came from is checked first.
 	$remote_ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-
-	/**
-	 * Filter the IP address that a CCBill webhook request is checked against.
-	 *
-	 * Sites behind a proxy or CDN can return the visitor IP address that the proxy forwards, such as Cloudflare's
-	 * CF-Connecting-IP header. Only do this after checking that REMOTE_ADDR is one of your proxy's IP addresses.
-	 * Anyone can send a forwarding header, so trusting it without that check lets anyone pass as CCBill.
-	 *
-	 * @since TBD
-	 *
-	 * @param string $remote_ip The IP address the request came from (REMOTE_ADDR).
-	 */
-	$remote_ip = apply_filters( 'pmpro_ccbill_webhook_remote_ip', $remote_ip );
-	$remote_ip = is_string( $remote_ip ) ? trim( $remote_ip ) : '';
-
-	// CCBill's webhook IP ranges are x.x.x.1-254 in these blocks: https://ccbill.com/doc/webhooks-user-guide
-	if ( filter_var( $remote_ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 ) ) {
-		$octets = explode( '.', $remote_ip );
-		$block  = $octets[0] . '.' . $octets[1] . '.' . $octets[2];
-		if ( in_array( $block, array( '64.38.212', '64.38.215', '64.38.240', '64.38.241' ), true ) && $octets[3] >= 1 && $octets[3] <= 254 ) {
-			return '';
-		}
+	if ( pmpro_ccbill_is_ccbill_ip( $remote_ip ) ) {
+		return '';
 	}
 
-	// DataLink can confirm that a subscription exists, but not what was paid for it or which order it was for.
-	// A real subscription for a cheaper level could be used to complete a more expensive order, so sales are only accepted from CCBill.
-	if ( 'NewSaleSuccess' === $event_type ) {
-		return sprintf( 'Webhook rejected. The NewSaleSuccess request came from %s, which is not a CCBill IP address. New sales are only accepted from CCBill\'s IP addresses. If your site is behind a proxy or CDN, pass the visitor IP address to WordPress or use the pmpro_ccbill_webhook_remote_ip filter.', $remote_ip );
+	$forwarded_ip = pmpro_ccbill_get_webhook_forwarded_ip( $remote_ip );
+	$via_proxy    = pmpro_ccbill_is_ccbill_ip( $forwarded_ip );
+
+	if ( ! $via_proxy && in_array( $event_type, array( 'NewSaleSuccess', 'RenewalFailure' ), true ) ) {
+		return sprintf( 'Webhook rejected. The %s request came from %s, which is not a CCBill IP address. This event is only accepted from CCBill\'s IP addresses.', $event_type, $remote_ip );
 	}
 
-	// DataLink can't confirm that a renewal payment failed, and the subscription stays active while CCBill retries it.
-	if ( 'RenewalFailure' === $event_type ) {
-		return sprintf( 'Webhook rejected. The RenewalFailure request came from %s, which is not a CCBill IP address. Failed renewals can\'t be confirmed through DataLink. If your site is behind a proxy or CDN, pass the visitor IP address to WordPress or use the pmpro_ccbill_webhook_remote_ip filter.', $remote_ip );
+	// Confirm the subscription through DataLink.
+	if ( $via_proxy ) {
+		$error_prefix = sprintf( 'Webhook rejected. The request was forwarded by %s from CCBill IP address %s, but could not be confirmed through DataLink.', $remote_ip, $forwarded_ip );
+	} else {
+		$error_prefix = sprintf( 'Webhook rejected. The request came from %s, which is not a CCBill IP address, and could not be confirmed through DataLink.', $remote_ip );
 	}
-
-	// Not from a CCBill IP address, so confirm the subscription through DataLink instead.
-	$error_prefix    = sprintf( 'Webhook rejected. The request came from %s, which is not a CCBill IP address, and could not be confirmed through DataLink.', $remote_ip );
 	$subscription_id = isset( $response['subscriptionId'] ) ? $response['subscriptionId'] : '';
 
 	if ( empty( get_option( 'pmpro_ccbill_datalink_username' ) ) || empty( get_option( 'pmpro_ccbill_datalink_password' ) ) ) {
@@ -206,7 +191,46 @@ function pmpro_ccbill_verify_webhook_source( $event_type, $response ) {
 		return sprintf( '%s Subscription %s was not found for this CCBill account.', $error_prefix, $subscription_id );
 	}
 
-	if ( in_array( $event_type, array( 'Cancellation', 'Expiration' ), true ) ) {
+	if ( 'NewSaleSuccess' === $event_type ) {
+		// Only requests forwarded from a CCBill IP address get here.
+		// The sale must not have been voided, refunded or charged back.
+		foreach ( array( 'voidsIssued', 'refundsIssued', 'chargebacksIssued' ) as $key ) {
+			if ( ! isset( $data[ $key ] ) || 0 !== intval( $data[ $key ] ) ) {
+				return sprintf( '%s Subscription %s has %s: %s.', $error_prefix, $subscription_id, $key, isset( $data[ $key ] ) ? $data[ $key ] : '(missing)' );
+			}
+		}
+
+		$morder = new MemberOrder( isset( $response['X-pmpro_orderid'] ) ? $response['X-pmpro_orderid'] : 0 );
+		if ( empty( $morder->id ) ) {
+			return $error_prefix . ' The order could not be found.';
+		}
+
+		// The subscription must not already be used by another order.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$other_order_id = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT o.id FROM $wpdb->pmpro_membership_orders o
+				LEFT JOIN $wpdb->pmpro_membership_ordermeta om ON om.pmpro_membership_order_id = o.id AND om.meta_key = 'ccbill_subscription_id'
+				WHERE o.id <> %d AND ( o.subscription_transaction_id = %s OR o.payment_transaction_id = %s OR om.meta_value = %s )
+				LIMIT 1",
+				$morder->id,
+				$subscription_id,
+				$subscription_id,
+				$subscription_id
+			)
+		);
+		if ( ! empty( $other_order_id ) ) {
+			return sprintf( '%s Subscription %s is already used by order #%s.', $error_prefix, $subscription_id, $other_order_id );
+		}
+
+		// The subscription must have been created around the time of the order. CCBill's signupDate (YYYYMMDD) isn't in UTC,
+		// so allow the day before the order's date (time zones) through 2 days after it (slow checkouts or delayed webhooks).
+		$signup_date = ( isset( $data['signupDate'] ) && preg_match( '/^\d{8}$/', $data['signupDate'] ) ) ? strtotime( $data['signupDate'] ) : false;
+		$order_date  = strtotime( gmdate( 'Y-m-d', $morder->getTimestamp( true ) ) );
+		if ( empty( $signup_date ) || $signup_date < $order_date - DAY_IN_SECONDS || $signup_date > $order_date + 2 * DAY_IN_SECONDS ) {
+			return sprintf( '%s Subscription %s signupDate (%s) is not close to the date of order #%s (%s).', $error_prefix, $subscription_id, isset( $data['signupDate'] ) ? $data['signupDate'] : '(missing)', $morder->id, gmdate( 'Ymd', $order_date ) );
+		}
+	} elseif ( in_array( $event_type, array( 'Cancellation', 'Expiration' ), true ) ) {
 		// The subscription must no longer be active at CCBill. subscriptionStatus is 0 when it is inactive, 1 when it is active
 		// but the customer has cancelled, and 2 when it is active and not cancelled (CCBill API Guide, viewSubscriptionStatus).
 		if ( ! is_numeric( $data['subscriptionStatus'] ) || intval( $data['subscriptionStatus'] ) > 1 ) {
@@ -230,6 +254,141 @@ function pmpro_ccbill_verify_webhook_source( $event_type, $response ) {
 	}
 
 	return '';
+}
+
+/**
+ * Check whether an IP address is one of CCBill's webhook IP addresses.
+ *
+ * CCBill's webhook IP ranges are x.x.x.1-254 in these blocks: https://ccbill.com/doc/webhooks-user-guide
+ *
+ * @since TBD
+ *
+ * @param string $ip The IP address.
+ * @return bool True if the IP address is one of CCBill's.
+ */
+function pmpro_ccbill_is_ccbill_ip( $ip ) {
+	if ( ! is_string( $ip ) || ! filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 ) ) {
+		return false;
+	}
+
+	$octets = explode( '.', $ip );
+	$block  = $octets[0] . '.' . $octets[1] . '.' . $octets[2];
+
+	return in_array( $block, array( '64.38.212', '64.38.215', '64.38.240', '64.38.241' ), true ) && $octets[3] >= 1 && $octets[3] <= 254;
+}
+
+/**
+ * Get the IP address that a proxy or CDN forwarded a webhook request from.
+ *
+ * Cloudflare is supported by default: its CF-Connecting-IP header is used when the request came from one of
+ * Cloudflare's IP addresses. Anyone can send that header straight to the site, so it is ignored otherwise.
+ *
+ * @since TBD
+ *
+ * @param string $remote_ip The IP address that the request came from (REMOTE_ADDR).
+ * @return string The forwarded IP address, or an empty string if the request wasn't forwarded by a known proxy.
+ */
+function pmpro_ccbill_get_webhook_forwarded_ip( $remote_ip ) {
+	$forwarded_ip = '';
+	if ( ! empty( $_SERVER['HTTP_CF_CONNECTING_IP'] ) && pmpro_ccbill_ip_in_ranges( $remote_ip, pmpro_ccbill_get_cloudflare_ip_ranges() ) ) {
+		$forwarded_ip = sanitize_text_field( wp_unslash( $_SERVER['HTTP_CF_CONNECTING_IP'] ) );
+	}
+
+	/**
+	 * Filter the IP address that a proxy or CDN forwarded a CCBill webhook request from.
+	 *
+	 * Use this for proxies or CDNs other than Cloudflare, such as Sucuri. Only return a forwarded IP address
+	 * after checking that $remote_ip is one of your proxy's IP addresses: anyone can send a forwarding header
+	 * straight to your site. Webhooks forwarded from a CCBill IP address are still confirmed through DataLink.
+	 *
+	 * @since TBD
+	 *
+	 * @param string $forwarded_ip The forwarded IP address, or an empty string if the request wasn't forwarded by Cloudflare.
+	 * @param string $remote_ip    The IP address that the request came from (REMOTE_ADDR).
+	 */
+	$forwarded_ip = apply_filters( 'pmpro_ccbill_webhook_forwarded_ip', $forwarded_ip, $remote_ip );
+
+	return ( is_string( $forwarded_ip ) && filter_var( trim( $forwarded_ip ), FILTER_VALIDATE_IP ) ) ? trim( $forwarded_ip ) : '';
+}
+
+/**
+ * Get Cloudflare's IP address ranges.
+ *
+ * From https://www.cloudflare.com/ips/ (checked 2026-12-21).
+ *
+ * @since TBD
+ *
+ * @return array IPv4 and IPv6 ranges in CIDR notation.
+ */
+function pmpro_ccbill_get_cloudflare_ip_ranges() {
+	return array(
+		'173.245.48.0/20',
+		'103.21.244.0/22',
+		'103.22.200.0/22',
+		'103.31.4.0/22',
+		'141.101.64.0/18',
+		'108.162.192.0/18',
+		'190.93.240.0/20',
+		'188.114.96.0/20',
+		'197.234.240.0/22',
+		'198.41.128.0/17',
+		'162.158.0.0/15',
+		'104.16.0.0/13',
+		'104.24.0.0/14',
+		'172.64.0.0/13',
+		'131.0.72.0/22',
+		'2400:cb00::/32',
+		'2606:4700::/32',
+		'2803:f800::/32',
+		'2405:b500::/32',
+		'2405:8100::/32',
+		'2a06:98c0::/29',
+		'2c0f:f248::/32',
+	);
+}
+
+/**
+ * Check whether an IP address is in any of the given ranges.
+ *
+ * @since TBD
+ *
+ * @param string $ip     An IPv4 or IPv6 address.
+ * @param array  $ranges Ranges in CIDR notation, e.g. 192.0.2.0/24 or 2001:db8::/32.
+ * @return bool True if the IP address is in one of the ranges.
+ */
+function pmpro_ccbill_ip_in_ranges( $ip, $ranges ) {
+	$ip_bin = ( is_string( $ip ) && filter_var( $ip, FILTER_VALIDATE_IP ) ) ? inet_pton( $ip ) : false;
+	if ( false === $ip_bin ) {
+		return false;
+	}
+
+	foreach ( $ranges as $range ) {
+		$parts      = explode( '/', $range );
+		$subnet_bin = inet_pton( $parts[0] );
+		$bits       = isset( $parts[1] ) ? (int) $parts[1] : strlen( $ip_bin ) * 8;
+
+		// Skip invalid ranges and ranges for the other IP version.
+		if ( false === $subnet_bin || strlen( $subnet_bin ) !== strlen( $ip_bin ) ) {
+			continue;
+		}
+
+		// Compare the whole bytes, then the remaining bits.
+		$bytes     = intdiv( $bits, 8 );
+		$remainder = $bits % 8;
+		if ( substr( $ip_bin, 0, $bytes ) !== substr( $subnet_bin, 0, $bytes ) ) {
+			continue;
+		}
+		if ( $remainder ) {
+			$mask = ( 0xff << ( 8 - $remainder ) ) & 0xff;
+			if ( ( ord( $ip_bin[ $bytes ] ) & $mask ) !== ( ord( $subnet_bin[ $bytes ] ) & $mask ) ) {
+				continue;
+			}
+		}
+
+		return true;
+	}
+
+	return false;
 }
 
 /**
