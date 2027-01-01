@@ -11,7 +11,7 @@ Adds the ability to accept payments using the CCBill Payment Gateway
 
 Adds CCBill as a payment gateway to your list of accepted payment gateways. CCBill makes use of an off-site payment method process. This Add On is currently in Beta. 
 
-[Read the full documentation for the CCBill Add On](https://www.paidmembershipspro.com/add-ons/ccbill-payment-gateway/)
+[Read the full documentation for the CCBill Add On](https://www.paidmembershipspro.com/add-ons/ccbill/)
 
 = Official Paid Memberships Pro Add On =
 
